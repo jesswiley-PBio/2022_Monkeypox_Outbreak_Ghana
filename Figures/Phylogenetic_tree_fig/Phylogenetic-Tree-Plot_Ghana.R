@@ -316,13 +316,13 @@ GHSampleNames <- c("22-007", "22-010", "22-030", "22-039",
 
 # Reads in the tree in Nexus format from a file (this can be downloaded from Auspice when viewing the tree produced
 # by nextstrain).
-tree <- read.nexus("../../../Analysis/Ghana_2024/MPXV/20241211_Ghana_MPXV_final_analysis/Nextstrain_output_r_analysis/nextstrain_Ghana_mpxv_all-cladeII_17_new_samples-final-7_tree_midpoint_rooted.nexus")
+tree <- read.nexus("./nextstrain_Ghana_mpxv_all-cladeII_17_new_samples-final-7_tree_midpoint_rooted.nexus")
 
 # Converts the tree object into a dataframe format.
 treeDF <- as.data.frame(as_tibble(tree))
 
 # Reads in the clade information produced by nextstrain in JSON format using the jsonlite package.
-clades <- jsonlite::fromJSON("../../../Analysis/Ghana_2024/MPXV/20241211_Ghana_MPXV_final_analysis/Nextstrain_output_r_analysis/clades.json", flatten = TRUE)
+clades <- jsonlite::fromJSON("./clades.json", flatten = TRUE)
 
 # Combines the tree data and clade information into a singe dataframe.
 # This will be used to subset and filter the tree based on clade
@@ -830,7 +830,18 @@ finalTreePlotHighlight <- treePlotCollapsed %<+% cladeDF +
 # Print final plot
 print(finalTreePlotHighlight)
 
+# Renders a panel at its ORIGINAL layout size (so it looks as tuned), but with just
+# enough pixels for 1500 px wide (= 5 in at 300 DPI). The DPI tag is fixed afterward
+# in the terminal (see below).
+save_panel_tmp <- function(p, name, orig_w_px = 1134, orig_h_px = 870, out_w_px = 1500) {
+  orig_w <- orig_w_px / 96     # original canvas width in inches
+  orig_h <- orig_h_px / 96     # original canvas height in inches
+  ggsave(paste0(name, "_final.png"), plot = p,
+         width = orig_w, height = orig_h, units = "in",
+         dpi = out_w_px / orig_w, bg = "white")
+}
 
+save_panel_tmp(finalTreePlotHighlight, "Figure1_collapsed_tree", out_w_px = 3000)
 ####################
 
 
